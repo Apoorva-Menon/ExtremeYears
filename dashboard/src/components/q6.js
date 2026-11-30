@@ -1,31 +1,22 @@
-// Q6 chart settings and drawing functions, copied from the Milestone #3 Observable notebook.
-// The page (src/q6.md) prepares the data and calls these functions.
 import * as d3 from "npm:d3";
-
-// ---------------------------------------------------------------------------
-// Settings
-// ---------------------------------------------------------------------------
 
 export const rankingConfig = {
   chartWidth: 950,
   chartHeight: 350,
-  topN: 5              // number of planets shown in the ranking and orbit cards
+  topN: 5
 };
 
 export const orbitConfig = {
   chartWidth: 1050,
   chartHeight: 650,
-  orbitSteps: 400,      // number of points used to draw each orbit
+  orbitSteps: 400,
   defaultMode: "Shared AU scale"
 };
 
-// ---------------------------------------------------------------------------
-// Q6 — Ranked irradiation contrast
-// ---------------------------------------------------------------------------
-
+// Ranking
 export function drawRankingQ6(ranked) {
   const {chartWidth, chartHeight} = rankingConfig;
-  //creating empty svg to draw in
+
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, chartWidth, chartHeight])
     .style("width", "100%")
@@ -57,29 +48,30 @@ export function drawRankingQ6(ranked) {
 
   for (const row of ranked) {
     const center = y(row.pl_name) + y.bandwidth() / 2;
-    // check the eccentricity error values before drawing the bounds
+
+    // Check the error bounds
     const e = row.pl_orbeccen;
-    const lowerE = e + (row.pl_orbeccenerr2 ?? NaN);
-    const upperE = e + (row.pl_orbeccenerr1 ?? NaN);
-    let lo = null;
-    let hi = null;
+    const eLow = e + (row.pl_orbeccenerr2 ?? NaN);
+    const eHigh = e + (row.pl_orbeccenerr1 ?? NaN);
+    let low = null;
+    let high = null;
 
-    if (lowerE >= 0 && lowerE <= e && Number.isFinite(row.R_lower)) {
-      lo = row.R_lower;
+    if (eLow >= 0 && eLow <= e && Number.isFinite(row.R_lower)) {
+      low = row.R_lower;
     }
-    if (upperE >= e && upperE < 1 && Number.isFinite(row.R_upper)) {
-      hi = row.R_upper;
+    if (eHigh >= e && eHigh < 1 && Number.isFinite(row.R_upper)) {
+      high = row.R_upper;
     }
 
-    if (lo !== null || hi !== null) {
+    if (low !== null || high !== null) {
       svg.append("line")
-        .attr("x1", x(lo ?? row.irradiation_ratio))
-        .attr("x2", x(hi ?? row.irradiation_ratio))
+        .attr("x1", x(low ?? row.irradiation_ratio))
+        .attr("x2", x(high ?? row.irradiation_ratio))
         .attr("y1", center)
         .attr("y2", center)
         .attr("stroke", "currentColor");
     }
-    for (const value of [lo, hi].filter(value => value !== null)) {
+    for (const value of [low, high].filter(value => value !== null)) {
       svg.append("line")
         .attr("x1", x(value))
         .attr("x2", x(value))
@@ -88,7 +80,7 @@ export function drawRankingQ6(ranked) {
         .attr("stroke", "currentColor");
     }
 
-    if (lo === null || hi === null) {
+    if (low === null || high === null) {
       svg.append("text")
         .attr("x", 920)
         .attr("y", center + 15)
@@ -119,10 +111,7 @@ export function drawRankingQ6(ranked) {
   return svg.node();
 }
 
-// ---------------------------------------------------------------------------
-// Q6 — Orbit comparison
-// ---------------------------------------------------------------------------
-
+// Orbits
 export function drawOrbitsQ6(ranked, orbitMode) {
   const {chartWidth, chartHeight} = orbitConfig;
   const notes = {
@@ -133,7 +122,6 @@ export function drawOrbitsQ6(ranked, orbitMode) {
     "HD 80606 b": "shortest year, briefest pulse"
   };
 
-  //creating empty svg to draw in
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, chartWidth, chartHeight])
     .style("width", "100%")
@@ -144,9 +132,10 @@ export function drawOrbitsQ6(ranked, orbitMode) {
     .attr("role", "img")
     .attr("aria-label", "Five planetary orbits with a shared AU or normalized shape scale");
   const normalized = orbitMode === "Normalized shapes";
-  // Each mode uses equal x/y distance scales; normalized mode sets a = 1.
+
   const xDomain = normalized ? [-2.1, 2.1] : [-5.6, 1.6];
   const yDomain = normalized ? [-1.6, 1.6] : [-2.9, 2.6];
+  // Keep equal distance scales on both axes
   const plotHeight = 300 * (yDomain[1] - yDomain[0]) / (xDomain[1] - xDomain[0]);
   const x = d3.scaleLinear()
     .domain(xDomain)
@@ -166,10 +155,10 @@ export function drawOrbitsQ6(ranked, orbitMode) {
     const card = svg.append("g")
       .attr("transform", `translate(${i % 3 * 350},${30 + Math.floor(i / 3) * 310})`);
     const a = normalized ? 1 : row.pl_orbsmax;
-    const ecc = row.pl_orbeccen;
+    const e = row.pl_orbeccen;
 
     const line = d3.line().x(point => x(point[0])).y(point => y(point[1]));
-    const orbit = theta.map(t => [a * (Math.cos(t) - ecc), a * Math.sqrt(1 - ecc ** 2) * Math.sin(t)]);
+    const orbit = theta.map(t => [a * (Math.cos(t) - e), a * Math.sqrt(1 - e ** 2) * Math.sin(t)]);
     const earth = theta.map(t => [Math.cos(t), Math.sin(t)]);
 
     if (!normalized) {
@@ -188,7 +177,7 @@ export function drawOrbitsQ6(ranked, orbitMode) {
       .attr("d", d3.symbol().type(d3.symbolStar).size(100)())
       .attr("transform", `translate(${x(0)},${y(0)})`);
     card.append("circle")
-      .attr("cx", x(a * (1 - ecc)))
+      .attr("cx", x(a * (1 - e)))
       .attr("cy", y(0))
       .attr("r", 3);
 
@@ -196,8 +185,8 @@ export function drawOrbitsQ6(ranked, orbitMode) {
     heading.forEach((label, row) => card.append("text").attr("x", 25).attr("y", 14 + row * 18).text(label));
 
     const facts = [`a = ${row.pl_orbsmax.toPrecision(3)} AU`,
-      `${(row.pl_orbsmax * (1 - ecc)).toFixed(2)} → ${(row.pl_orbsmax * (1 + ecc)).toFixed(2)} AU`,
-      `e = ${ecc}; ${row.sy_snum} star(s)`, `bright ${row.days_bright.toFixed(1)} d`];
+      `${(row.pl_orbsmax * (1 - e)).toFixed(2)} → ${(row.pl_orbsmax * (1 + e)).toFixed(2)} AU`,
+      `e = ${e}; ${row.sy_snum} star(s)`, `bright ${row.days_bright.toFixed(1)} d`];
 
     facts.forEach((label, row) => card.append("text").attr("x", 25).attr("y", 235 + row * 16).text(label));
   });
