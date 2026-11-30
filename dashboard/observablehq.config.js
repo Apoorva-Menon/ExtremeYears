@@ -15,7 +15,8 @@ export default {
     {name: "Irradiation contrast", path: "/q2"},
     {name: "Eccentricity & starlight", path: "/q3"},
     {name: "Bursts or prolonged exposure", path: "/q4"},
-    {name: "Q5–Q6 · Characteristics & the wildest years", path: "/q5-q6"}
+    {name: "Planetary & stellar characteristics", path: "/q5"},
+    {name: "The five wildest years", path: "/q6"}
   ],
   footer: "CS-GY 6313 Information Visualization Project"
 };

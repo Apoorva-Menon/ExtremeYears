@@ -120,10 +120,13 @@ dashboard/
     ├── q2.md                      # Q2: irradiation contrast
     ├── q3.md                      # Q3: eccentricity & starlight
     ├── q4.md                      # Q4: bursts or prolonged exposure
-    ├── q5-q6.md                   # Q5–Q6: characteristics & the wildest years
+    ├── q5.md                      # Q5: planetary & stellar characteristics
+    ├── q6.md                      # Q6: the five wildest years
     ├── components/
     │   ├── q1.js                  # Q1 linked histogram and scatter plot
-    │   └── q3-q4.js               # Q3/Q4 chart settings and D3 drawing functions
+    │   ├── q3-q4.js               # Q3/Q4 chart settings and D3 drawing functions
+    │   ├── q5.js                  # Q5 box plots and heatmaps
+    │   └── q6.js                  # Q6 ranking and orbit cards
     └── data/
         ├── planets_story.csv.py       # data loader: serves data/processed/planets_story.csv
         └── planets_processed.csv.py   # data loader: keeps only the needed columns of planets_processed.csv
