@@ -93,13 +93,18 @@ export function drawRankingQ6(ranked, width = rankingConfig.chartWidth) {
     svg.append("circle").attr("cx", point).attr("cy", center)
       .attr("r", 4).attr("fill", "#d97732")
       .append("title")
-      .text(`${row.pl_name}: R = ${row.irradiation_ratio.toFixed(2)}; lower = ${low?.toFixed(2) ?? "unavailable"}; upper = ${high?.toFixed(2) ?? "unavailable"}`);
+      .text(`${row.pl_name}\n` +
+        `Eccentricity: ${e}\n` +
+        `Orbital period: ${d3.format(",.1f")(row.pl_orbper)} days\n` +
+        `Irradiation ratio: ${row.irradiation_ratio.toFixed(2)}×\n` +
+        `Lower bound: ${low?.toFixed(2) ?? "Unavailable"}\n` +
+        `Upper bound: ${high?.toFixed(2) ?? "Unavailable"}`);
     svg.append("text").attr("x", point).attr("y", center - 14)
       .attr("text-anchor", "middle").text(`${formatR(row.irradiation_ratio)}×`);
   }
 
   svg.append("text").attr("x", (left + right) / 2).attr("y", 397)
-    .attr("text-anchor", "middle").text("Contrast R (log scale)");
+    .attr("text-anchor", "middle").text(chartWidth < 320 ? "Irradiation ratio R (log)" : "Irradiation ratio R (log scale)");
   svg.append("text").attr("transform", `translate(14,${(top + bottom) / 2}) rotate(-90)`)
     .attr("text-anchor", "middle").text("Planet");
 

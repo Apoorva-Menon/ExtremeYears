@@ -109,7 +109,7 @@ export function drawBoxPlotsQ5(data, width = boxConfig.chartWidth) {
     svg.append("text")
       .attr("transform", `translate(14,${(top + bottom) / 2}) rotate(-90)`)
       .attr("text-anchor", "middle")
-      .text("Contrast R (log scale)");
+      .text("Irradiation ratio R (log scale)");
 
     svg.append("text")
       .attr("x", (left + right) / 2)
@@ -161,7 +161,7 @@ export function drawBoxPlotsQ5(data, width = boxConfig.chartWidth) {
         .attr("width", 2 * halfBox)
         .attr("y", y(q3))
         .attr("height", y(q1) - y(q3))
-        .attr("fill", "#cfd6dd")
+        .attr("fill", "#a9c7df")
         .attr("stroke", "currentColor");
 
       svg.append("line")
@@ -198,29 +198,32 @@ export function drawBoxPlotsQ5(data, width = boxConfig.chartWidth) {
 }
 
 // Heatmaps
-export function drawHeatmapsQ5(data, threshold, width = heatConfig.chartWidth) {
-  const {chartHeight, minCount} = heatConfig;
-  const {container, chartWidth} = chartGrid(width, heatConfig.chartWidth);
-  const grid = data.filter(d => d.pl_rade > 0 && d.pl_orbper > 0);
-  const rEdges = [0, 1.6, 4, 10, 30];
-  const pEdges = [0, 10, 100, 1000, 1e7];
-  const radiusBins = ["0–1.6", "1.6–4", "4–10", "10–30"];
-  const periodBins = ["0–10", "10–100", "100–1k", "1k–10M"];
+const rEdges = [0, 1.6, 4, 10, 30];
+const pEdges = [0, 10, 100, 1000, 1e7];
+const radiusBins = ["0–1.6", "1.6–4", "4–10", "10–30"];
+const periodBins = ["0–10", "10–100", "100–1k", "1k–10M"];
 
-  const counts = radiusBins.flatMap((radius, r) =>
+export function countHeatmapCellsQ5(data, threshold) {
+  const grid = data.filter(d => d.pl_rade > 0 && d.pl_orbper > 0);
+  const cells = radiusBins.flatMap((radius, r) =>
     periodBins.map((period, p) => {
       const rows = grid.filter(d =>
         d.pl_rade > rEdges[r] && d.pl_rade <= rEdges[r + 1] &&
         d.pl_orbper > pEdges[p] && d.pl_orbper <= pEdges[p + 1]
       );
       const n = rows.length;
-      const high = d3.mean(rows, d => Number(d.irradiation_ratio >= threshold));
-      const zero = d3.mean(rows, d => Number(d.pl_orbeccen === 0));
+      const high = rows.filter(d => d.irradiation_ratio >= threshold).length;
+      const zero = rows.filter(d => d.pl_orbeccen === 0).length;
       const cell = {radius, period, n, high, zero};
       return cell;
     })
   );
+  return cells;
+}
 
+export function drawHeatmapsQ5(cells, threshold, width = heatConfig.chartWidth) {
+  const {chartHeight, minCount} = heatConfig;
+  const {container, chartWidth} = chartGrid(width, heatConfig.chartWidth);
   const left = 78;
   const right = chartWidth - 10;
   const top = 50;
@@ -237,7 +240,7 @@ export function drawHeatmapsQ5(data, threshold, width = heatConfig.chartWidth) {
     const svg = createChart(container, chartWidth, chartHeight, title);
     const x = d3.scaleBand().domain(radiusBins).range([left, right]).padding(.02);
     const y = d3.scaleBand().domain(periodBins).range([top, bottom]).padding(.02);
-    const maxValue = d3.max(counts.filter(c => c.n >= minCount), c => c[field]) || 1;
+    const maxValue = d3.max(cells.filter(c => c.n >= minCount), c => c[field] / c.n) || 1;
     const color = d3.scaleSequential(interpolate).domain([0, maxValue]);
 
     const pattern = svg.append("defs").append("pattern")
@@ -267,9 +270,11 @@ export function drawHeatmapsQ5(data, threshold, width = heatConfig.chartWidth) {
       .attr("text-anchor", "middle")
       .text("Orbital period (days)");
 
-    for (const c of counts) {
+    for (const c of cells) {
       const small = c.n < minCount;
-      const background = small ? "#eee" : color(c[field]);
+      const share = small ? 0 : c[field] / c.n;
+      const label = small ? "—" : percent(share);
+      const background = small ? "#eee" : color(share);
       const textColor = labelColor(background);
       const centerX = x(c.radius) + x.bandwidth() / 2;
       const centerY = y(c.period) + y.bandwidth() / 2;
@@ -279,19 +284,24 @@ export function drawHeatmapsQ5(data, threshold, width = heatConfig.chartWidth) {
         .attr("y", y(c.period))
         .attr("width", x.bandwidth())
         .attr("height", y.bandwidth())
-        .attr("fill", small ? `url(#q5-hatch-${index})` : background);
+        .attr("fill", small ? `url(#q5-hatch-${index})` : background)
+        .append("title")
+        .text(`Radius: ${c.radius} Earth radii\nOrbital period: ${c.period} days\n` +
+          (small ? `${c.n} planets (fewer than ${minCount})` : `${title}: ${label} (${c[field]} of ${c.n} planets)`));
       svg.append("text")
         .attr("x", centerX)
         .attr("y", centerY - 5)
         .attr("text-anchor", "middle")
         .attr("fill", textColor)
-        .text(small ? "—" : percent(c[field]));
+        .attr("pointer-events", "none")
+        .text(label);
       svg.append("text")
         .attr("x", centerX)
         .attr("y", centerY + 17)
         .attr("text-anchor", "middle")
         .attr("fill", textColor)
         .attr("font-size", 12)
+        .attr("pointer-events", "none")
         .text(`n=${c.n}`);
     }
 
