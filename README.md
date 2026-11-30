@@ -146,8 +146,8 @@ AI tools were used in parts of this project. For details of how they were used i
 2. For Q2, Codex (GPT-6) was used in assisting with implementation of top N selection of lollipop charts and for deriving irradiation ratio (R) from eccentricity.eccentricity.
 3.
 4.
-5.
-6.
+5. For Q5, AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked to the slider.
+6. For Q6, AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts.
 
 
 ## Team
