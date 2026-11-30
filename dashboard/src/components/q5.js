@@ -36,7 +36,7 @@ export function drawBoxPlotsQ5(data) {
     .attr("x", 500)
     .attr("y", 20)
     .attr("text-anchor", "middle")
-    .text("Chart 5.1 — Irradiation ratio R by planetary and stellar characteristic");
+    .text("Irradiation ratio R by planetary and stellar characteristic");
 
   const y = d3.scaleLog()
     .domain([.85, 2500])
@@ -185,7 +185,7 @@ export function drawHeatmapsQ5(data, threshold) {
     .attr("x", 500)
     .attr("y", 20)
     .attr("text-anchor", "middle")
-    .text("Chart 5.2 — High R and eccentricity recorded zero");
+    .text("High R and eccentricity recorded zero");
 
   const highCells = counts.map(c => ({...c, value: c.high}));
 

@@ -38,7 +38,7 @@ export function drawRankingQ6(ranked) {
     .attr("x", 475)
     .attr("y", 20)
     .attr("text-anchor", "middle")
-    .text("Chart 6.1 — The five most extreme planetary years, ranked by R");
+    .text("The five most extreme planetary years, ranked by R");
   svg.append("g")
     .attr("transform", "translate(0,280)")
     .call(d3.axisBottom(x).tickValues([500, 1000, 2000, 5000, 10000]).tickFormat(v => `${v}×`));
@@ -149,7 +149,7 @@ export function drawOrbitsQ6(ranked, orbitMode) {
     .attr("x", 525)
     .attr("y", 20)
     .attr("text-anchor", "middle")
-    .text(normalized ? "Chart 6.2 — Orbit shapes (a = 1)" : "Chart 6.2 — Five extreme years, drawn to one scale");
+    .text(normalized ? "Orbit shapes (a = 1)" : "Five extreme years, drawn to one scale");
 
   ranked.forEach((row, i) => {
     const card = svg.append("g")
