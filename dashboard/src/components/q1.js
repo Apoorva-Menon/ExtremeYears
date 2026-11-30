@@ -1,8 +1,8 @@
 import * as d3 from "npm:d3";
 
 const width = 850;
-const height = 430;
-const margin = {top: 30, right: 30, bottom: 65, left: 75};
+const height = 285;
+const margin = {top: 15, right: 30, bottom: 52, left: 75};
 const right = width - margin.right;
 const bottom = height - margin.bottom;
 const format = d3.format(".4~g");
@@ -10,19 +10,10 @@ const format = d3.format(".4~g");
 function createChart(title) {
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, width, height])
-    .style("max-width", "100%")
-    .style("height", "auto")
     .attr("font-family", "sans-serif")
-    .attr("font-size", 12);
+    .attr("font-size", 14);
 
-  svg.append("text")
-    .attr("x", width / 2)
-    .attr("y", 20)
-    .attr("text-anchor", "middle")
-    .attr("font-size", 16)
-    .attr("font-weight", "bold")
-    .attr("fill", "currentColor")
-    .text(title);
+  svg.append("title").text(title);
 
   return svg;
 }
@@ -120,8 +111,8 @@ export function drawHistogramQ1(periods) {
   return node;
 }
 
-export function drawScatterPlotQ1(data) {
-  const x = d3.scaleLog(d3.extent(data, d => +d.pl_orbper), [margin.left, right]);
+export function drawScatterPlotQ1(data, periodDomain = d3.extent(data, d => +d.pl_orbper)) {
+  const x = d3.scaleLog(periodDomain, [margin.left, right]);
   const y = d3.scaleLog([1, d3.max(data, d => +d.irradiation_ratio)], [bottom, margin.top]);
   const color = d3.scaleSequential([0, 1], d3.interpolateYlGnBu);
   const svg = createChart("Relationship Between Year Length and Irradiation Variation");
