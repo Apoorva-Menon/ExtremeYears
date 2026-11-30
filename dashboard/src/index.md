@@ -17,7 +17,8 @@ const planets = FileAttachment("data/planets_story.csv").csv({typed: true});
 </div> -->
 
 <div class="grid grid-cols-4">
-  <a class="card" href="./q1-q2"><h2>Q1–Q2</h2>How different can planetary years be, and which change the most?</a>
+  <a class="card" href="./q1"><h2>Planetary year lengths</h2>How different can planetary years be?</a>
+  <a class="card" href="./q2"><h2>Irradiation contrast</h2>Which planets experience the greatest change in irradiation over their orbits?</a>
   <a class="card" href="./q3"><h2>Eccentricity & starlight</h2>How does eccentricity affect the starlight a planet receives?</a>
   <a class="card" href="./q4"><h2>Bursts or prolonged exposure</h2>Are extreme years brief bursts of intense irradiation or prolonged exposure?</a>
   <a class="card" href="./q5-q6"><h2>Q5–Q6</h2>Which characteristics relate to extremes, and which five years are wildest?</a>

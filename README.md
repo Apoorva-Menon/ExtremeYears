@@ -116,11 +116,13 @@ dashboard/
 ├── package.json
 └── src/
     ├── index.md                   # overview page
-    ├── q1-q2.md                   # Q1–Q2: year lengths & irradiation contrast
+    ├── q1.md                      # Q1: planetary year lengths
+    ├── q2.md                      # Q2: irradiation contrast
     ├── q3.md                      # Q3: eccentricity & starlight
     ├── q4.md                      # Q4: bursts or prolonged exposure
     ├── q5-q6.md                   # Q5–Q6: characteristics & the wildest years
     ├── components/
+    │   ├── q1.js                  # Q1 linked histogram and scatter plot
     │   └── q3-q4.js               # Q3/Q4 chart settings and D3 drawing functions
     └── data/
         ├── planets_story.csv.py       # data loader: serves data/processed/planets_story.csv
@@ -137,6 +139,12 @@ Detailed domain questions, visualization designs, preprocessing decisions and ev
 
 AI tools were used in parts of this project. For details of how they were used in each milestone, please check [AI_POLICY.md](AI_POLICY.md).
 
+1. For Q1, Codex (GPT-6) was used to assist in coding in terms of applying brushing technique to histograms and linking the plots.
+2. For Q2, Codex (GPT-6) was used in assisting with implementation of top N selection of lollipop charts and for deriving irradiation ratio (R) from eccentricity.eccentricity.
+3.
+4.
+5.
+6.
 
 
 ## Team
