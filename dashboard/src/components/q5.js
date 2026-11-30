@@ -1,10 +1,4 @@
-// Q5 chart settings and drawing functions, copied from the Milestone #3 Observable notebook.
-// The page (src/q5.md) prepares the data and calls these functions.
 import * as d3 from "npm:d3";
-
-// ---------------------------------------------------------------------------
-// Settings
-// ---------------------------------------------------------------------------
 
 export const boxConfig = {
   chartWidth: 1000,
@@ -14,17 +8,14 @@ export const boxConfig = {
 export const heatConfig = {
   chartWidth: 1000,
   chartHeight: 430,
-  minimumCount: 20,      // do not show percentages for groups below this count
-  defaultThreshold: 10  // R cutoff when the slider first loads
+  minCount: 20,
+  defaultThreshold: 10
 };
 
-// ---------------------------------------------------------------------------
-// Q5 — Box plots
-// ---------------------------------------------------------------------------
-
+// Box plots
 export function drawBoxPlotsQ5(data) {
   const {chartWidth, chartHeight} = boxConfig;
-  // groups for planet mass, radius, star mass and luminosity
+
   const panels = [
     ["pl_bmasse", [0, 10, 100, 1000, 1e6], ["(0,10]", "(10,100]", "(100,1k]", "(1k,1M]"], "Planet mass (Earth masses)"],
     ["pl_rade", [0, 1.6, 4, 10, 30], ["(0,1.6]", "(1.6,4]", "(4,10]", "(10,30]"], "Planet radius (Earth radii)"],
@@ -32,7 +23,6 @@ export function drawBoxPlotsQ5(data) {
     ["lum_solar", [0, .1, 1, 10, 1e6], ["(0,.1]", "(.1,1]", "(1,10]", "(10,1M]"], "Host-star luminosity (solar units)"]
   ];
 
-  //creating empty svg to draw in
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, chartWidth, chartHeight])
     .style("width", "100%")
@@ -147,24 +137,20 @@ export function drawBoxPlotsQ5(data) {
   return svg.node();
 }
 
-// ---------------------------------------------------------------------------
-// Q5 — Radius and period heatmaps
-// ---------------------------------------------------------------------------
-
-export function drawHeatmapsQ5(data, rThreshold) {
+// Heatmaps
+export function drawHeatmapsQ5(data, threshold) {
   const {chartWidth, chartHeight} = heatConfig;
-  const THRESHOLD = rThreshold;
-  const MIN_N = heatConfig.minimumCount;
+  const minCount = heatConfig.minCount;
 
   const grid = data.filter(p => p.pl_rade > 0 && p.pl_orbper > 0);
   const rEdges = [0, 1.6, 4, 10, 30];
   const pEdges = [0, 10, 100, 1000, 1e7];
-  // (lower, upper] includes the upper endpoint; M means million
-  const r_bins = ["(0,1.6]", "(1.6,4]", "(4,10]", "(10,30]"];
-  const p_bins = ["(0,10] d", "(10,100] d", "(100,1k] d", "(1k,10M] d"];
 
-  const counts = r_bins.flatMap((radius, r) =>
-    p_bins.map((period, p) => {
+  const radiusBins = ["(0,1.6]", "(1.6,4]", "(4,10]", "(10,30]"];
+  const periodBins = ["(0,10] d", "(10,100] d", "(100,1k] d", "(1k,10M] d"];
+
+  const counts = radiusBins.flatMap((radius, r) =>
+    periodBins.map((period, p) => {
       const rows = grid.filter(planet =>
         planet.pl_rade > rEdges[r] &&
         planet.pl_rade <= rEdges[r + 1] &&
@@ -174,19 +160,18 @@ export function drawHeatmapsQ5(data, rThreshold) {
 
       const n = rows.length;
       const high = d3.mean(rows, planet =>
-        Number(planet.irradiation_ratio >= THRESHOLD)
+        Number(planet.irradiation_ratio >= threshold)
       );
       const zero = d3.mean(rows, planet =>
         Number(planet.pl_orbeccen === 0)
       );
 
-      const binSummary = {radius, period, n, high, zero};
+      const cell = {radius, period, n, high, zero};
 
-      return binSummary;
+      return cell;
     })
   );
 
-  //creating empty svg to draw in
   const svg = d3.create("svg")
     .attr("viewBox", [0, 0, chartWidth, chartHeight])
     .style("width", "100%")
@@ -202,28 +187,28 @@ export function drawHeatmapsQ5(data, rThreshold) {
     .attr("text-anchor", "middle")
     .text("Chart 5.2 — High R and eccentricity recorded zero");
 
-  const panel_a = counts.map(c => ({...c, value: c.high}));
-  // percentage of planets with eccentricity recorded as zero
-  const panel_b = counts.map(c => ({...c, value: c.zero}));
+  const highCells = counts.map(c => ({...c, value: c.high}));
+
+  const zeroCells = counts.map(c => ({...c, value: c.zero}));
   const panels = [
-    [panel_a, d3.interpolateYlOrRd, "A. Where wild years occur", `% of planets with R ≥ ${THRESHOLD}`],
-    [panel_b, d3.interpolateBlues, "B. Eccentricity recorded zero", "% of planets recorded at e = 0"]
+    [highCells, d3.interpolateYlOrRd, "A. Where wild years occur", `% of planets with R ≥ ${threshold}`],
+    [zeroCells, d3.interpolateBlues, "B. Eccentricity recorded zero", "% of planets recorded at e = 0"]
   ];
 
   panels.forEach(([values, interpolate, title, legend], index) => {
     const panel = svg.append("g")
       .attr("transform", `translate(${index * 500},25)`);
     const x = d3.scaleBand()
-      .domain(r_bins)
+      .domain(radiusBins)
       .range([85, 475])
       .padding(.02);
     const y = d3.scaleBand()
-      .domain(p_bins)
+      .domain(periodBins)
       .range([40, 290])
       .padding(.02);
-    const maximum = d3.max(values.filter(c => c.n >= MIN_N), c => c.value) || 1;
+    const maxValue = d3.max(values.filter(c => c.n >= minCount), c => c.value) || 1;
     const color = d3.scaleSequential(interpolate)
-      .domain([0, maximum]);
+      .domain([0, maxValue]);
 
     const pattern = svg.append("defs")
       .append("pattern")
@@ -251,8 +236,8 @@ export function drawHeatmapsQ5(data, rThreshold) {
       .call(d3.axisLeft(y));
 
     for (const c of values) {
-      const small = c.n < MIN_N;
-      const ink = !small && c.value > .55 * maximum ? "white" : "#111";
+      const small = c.n < minCount;
+      const textColor = !small && c.value > .55 * maxValue ? "white" : "#111";
 
       panel.append("rect")
         .attr("x", x(c.radius))
@@ -265,14 +250,14 @@ export function drawHeatmapsQ5(data, rThreshold) {
         .attr("x", x(c.radius) + x.bandwidth() / 2)
         .attr("y", y(c.period) + 25)
         .attr("text-anchor", "middle")
-        .attr("fill", ink)
+        .attr("fill", textColor)
         .text(small ? "too few" : d3.format(".0%")(c.value));
 
       panel.append("text")
         .attr("x", x(c.radius) + x.bandwidth() / 2)
         .attr("y", y(c.period) + 44)
         .attr("text-anchor", "middle")
-        .attr("fill", ink)
+        .attr("fill", textColor)
         .text(`n=${c.n}`);
     }
 
@@ -282,7 +267,7 @@ export function drawHeatmapsQ5(data, rThreshold) {
         .attr("y", 345)
         .attr("width", 3)
         .attr("height", 12)
-        .attr("fill", color(maximum * i / 99));
+        .attr("fill", color(maxValue * i / 99));
     }
 
     panel.append("text")
@@ -293,7 +278,7 @@ export function drawHeatmapsQ5(data, rThreshold) {
       .attr("x", 400)
       .attr("y", 375)
       .attr("text-anchor", "end")
-      .text(d3.format(".0%")(maximum));
+      .text(d3.format(".0%")(maxValue));
     panel.append("text")
       .attr("x", 100)
       .attr("y", 397)
