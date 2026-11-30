@@ -21,5 +21,6 @@ const planets = FileAttachment("data/planets_story.csv").csv({typed: true});
   <a class="card" href="./q2"><h2>Irradiation contrast</h2>Which planets experience the greatest change in irradiation over their orbits?</a>
   <a class="card" href="./q3"><h2>Eccentricity & starlight</h2>How does eccentricity affect the starlight a planet receives?</a>
   <a class="card" href="./q4"><h2>Bursts or prolonged exposure</h2>Are extreme years brief bursts of intense irradiation or prolonged exposure?</a>
-  <a class="card" href="./q5-q6"><h2>Q5–Q6</h2>Which characteristics relate to extremes, and which five years are wildest?</a>
+  <a class="card" href="./q5"><h2>Planetary & stellar characteristics</h2>Which characteristics relate to irradiation extremes?</a>
+  <a class="card" href="./q6"><h2>The five wildest years</h2>Which five planets have the highest irradiation contrast?</a>
 </div>
