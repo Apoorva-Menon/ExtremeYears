@@ -268,7 +268,9 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
         return g;
       }).attr("transform", m => `translate(${m.xy[0]},${m.xy[1]})`)
         .call(g => g.select("circle").attr("stroke", planet.color))
-        .call(g => g.select("text").text(m => m.label));
+        .call(g => g.select("text").text(m => m.label)
+          // closest-point label goes under its marker so it never sits on the planet's name
+          .attr("dy", m => m.angle === 0 ? 20 : -8));
     } else apsides.selectAll("g").remove();
 
     // Comet trail: equal time steps, so it stretches where the planet speeds up
