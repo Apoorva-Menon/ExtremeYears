@@ -12,6 +12,17 @@ export const orbitConfig = {
   defaultMode: "Shared AU scale"
 };
 
+export function orbitPoint(a, e, angle) {
+  return [a * (Math.cos(angle) - e), a * Math.sqrt(1 - e ** 2) * Math.sin(angle)];
+}
+
+export function orbitPoints(a, e) {
+  return d3.range(orbitConfig.orbitSteps).map(i => {
+    const angle = 2 * Math.PI * i / (orbitConfig.orbitSteps - 1);
+    return orbitPoint(a, e, angle);
+  });
+}
+
 // Ranking
 export function drawRankingQ6(ranked, width = rankingConfig.chartWidth) {
   const chartWidth = Math.min(width, rankingConfig.chartWidth);
@@ -139,10 +150,8 @@ export function drawOrbitsQ6(ranked, orbitMode, width = orbitConfig.chartWidth) 
   const chartHeight = bottom + 194;
   const x = d3.scaleLinear().domain(xDomain).range([left, right]);
   const y = d3.scaleLinear().domain(yDomain).range([bottom, top]);
-  const theta = d3.range(orbitConfig.orbitSteps)
-    .map(i => 2 * Math.PI * i / (orbitConfig.orbitSteps - 1));
   const line = d3.line().x(d => x(d[0])).y(d => y(d[1]));
-  const earth = theta.map(t => [Math.cos(t), Math.sin(t)]);
+  const earth = orbitPoints(1, 0);
   const distance = d3.format(".3~g");
   const formatR = d3.format(",.0f");
   const period = d3.format(",.1f");
@@ -155,7 +164,7 @@ export function drawOrbitsQ6(ranked, orbitMode, width = orbitConfig.chartWidth) 
       .attr("role", "img").attr("aria-label", `${row.pl_name} orbit (${normalized ? "normalized shape" : "shared AU scale"})`);
     const a = normalized ? 1 : row.pl_orbsmax;
     const e = row.pl_orbeccen;
-    const orbit = theta.map(t => [a * (Math.cos(t) - e), a * Math.sqrt(1 - e ** 2) * Math.sin(t)]);
+    const orbit = orbitPoints(a, e);
 
     svg.append("text").attr("x", chartWidth / 2).attr("y", 26)
       .attr("text-anchor", "middle").attr("font-size", 16).attr("font-weight", "bold")
