@@ -6,7 +6,12 @@ import {orbitPoints} from "./q6.js";
 
 const distance = d3.format(".3~g");
 const days = d3.format(",.1f");
-const contrast = d3.format(",.3~f");
+const contrast = v => v < 10 ? d3.format(".1f")(v) : d3.format(",.0f")(v);
+
+// The year starts at the farthest point, so the burst near the star lands mid-animation.
+function yearAngle(fraction, e) {
+  return orbitAngle((fraction + .5) % 1, e);
+}
 const yearDuration = 8000;
 
 export function createOrbitExplorerQ6(ranked, invalidation) {
@@ -31,6 +36,7 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
   const svg = view.svg;
   const stage = panel.append("div").attr("class", "orbit-stage");
   stage.append(() => svg.node());
+  const curve = panel.append("div").attr("class", "orbit-curve");
   const inset = availablePlanets.length ? stage.append("div").attr("class", "orbit-inset") : null;
   const defs = svg.append("defs");
   const glow = defs.append("radialGradient").attr("id", "q6-star-halo");
@@ -184,7 +190,7 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
   }
 
   function currentAngle(d) {
-    return (playAll || d.name === selected) && progress !== null ? orbitAngle(progress, d.e) : d.phase;
+    return (playAll || d.name === selected) && progress !== null ? yearAngle(progress, d.e) : d.phase;
   }
 
   function lift(d, xyz) {
@@ -232,6 +238,8 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
     // Star flare follows 1/r² of the selected planet, on a log scale
     let flux = 0;
     let ratio = 1;
+    let peakShare = 0;
+    let peakRatio = 1;
     if (planet) {
       const angle = currentAngle(planet);
       const r = orbitRadius(planet.a, planet.e, angle);
@@ -239,9 +247,12 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
       const far = planet.a * (1 + planet.e);
       ratio = (far / r) ** 2;
       flux = Math.log(far / r) / Math.log(far / near);
+      peakShare = (near / r) ** 2;
+      peakRatio = (far / near) ** 2;
     }
     star.attr("transform", `translate(${sx},${sy}) scale(${sk})`);
-    flare.attr("r", 24 + 62 * flux).attr("opacity", .55 + .45 * flux);
+    // Size follows the real brightness (sqrt keeps the area honest), so the peak is a real shock
+    flare.attr("r", 16 + 104 * Math.sqrt(peakShare)).attr("opacity", .45 + .55 * Math.sqrt(peakShare));
 
     // Periapsis / apoapsis markers
     if (planet) {
@@ -264,7 +275,7 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
     const moving = progress === null ? [] : playAll ? planets : planet ? [planet] : [];
     const trail = moving.flatMap(p => d3.range(1, trailSteps + 1)
       .map(j => progress - j * .0035).filter(f => f >= 0)
-      .map((f, j) => ({p, j, xy: toScreen(lift(p, p.position(orbitAngle(f, p.e))))})));
+      .map((f, j) => ({p, j, xy: toScreen(lift(p, p.position(yearAngle(f, p.e))))})));
     trailLayer.selectAll("circle").data(trail).join("circle")
       .attr("cx", d => d.xy[0]).attr("cy", d => d.xy[1])
       .attr("r", d => 5.2 * d.xy[3] * (1 - d.j / trailSteps))
@@ -272,6 +283,7 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
       .attr("opacity", d => .55 * (1 - d.j / trailSteps));
 
     drawDots();
+    drawCurve(planet);
 
     // Brightness meter
     if (planet) {
@@ -279,8 +291,71 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
       meter.attr("transform", `translate(18,${height - 46})`).attr("display", null);
       meter.select(".meter-track").attr("width", meterWidth);
       meterFill.attr("width", Math.max(6, meterWidth * flux)).attr("fill", d3.interpolateRgb("#5b7fae", "#ffd27a")(flux));
-      meterValue.text(`${contrast(ratio)}× brighter`).attr("fill", d3.interpolateRgb("#cfe0f5", "#ffd27a")(flux));
+      meterValue.text(`${contrast(ratio)}× brighter  (peak ${contrast(peakRatio)}×)`).attr("fill", d3.interpolateRgb("#cfe0f5", "#ffd27a")(flux));
     } else meter.attr("display", "none");
+  }
+
+  const curveSvg = curve.append("svg").attr("font-family", "sans-serif").attr("font-size", 11)
+    .attr("fill", "currentColor").style("display", "block").style("width", "100%").style("height", "auto")
+    .attr("role", "img");
+  let curveKey = null;
+  let curveX, curveY;
+
+  // Starlight across one year, as a share of the peak: flat almost all year, then one spike
+  function drawCurve(planet) {
+    if (!planet) return;
+    const w = width, h = 150, m = {l: 44, r: 30, t: 30, b: 30};
+    const near = planet.a * (1 - planet.e);
+    const share = f => (near / orbitRadius(planet.a, planet.e, yearAngle(f, planet.e))) ** 2;
+    const key = `${planet.name}|${w}`;
+    if (key !== curveKey) {
+      curveKey = key;
+      curveSvg.selectAll("*").remove();
+      curveSvg.attr("viewBox", [0, 0, w, h])
+        .attr("aria-label", `Starlight on ${planet.name} over one orbit, as a share of its peak`);
+      curveX = d3.scaleLinear([0, 1], [m.l, w - m.r]);
+      curveY = d3.scaleLinear([0, 1], [h - m.b, m.t]);
+      // dense sampling near the spike so it stays sharp
+      const samples = d3.range(0, 1.0001, .0005).map(f => [f, share(f)]);
+      const area = d3.area().x(d => curveX(d[0])).y0(curveY(0)).y1(d => curveY(d[1]));
+      const bright = samples.filter(d => d[1] >= .5);
+      if (bright.length) {
+        curveSvg.append("rect").attr("x", curveX(bright[0][0])).attr("width", Math.max(2, curveX(bright.at(-1)[0]) - curveX(bright[0][0])))
+          .attr("y", m.t).attr("height", h - m.t - m.b).attr("fill", "#ffd27a").attr("opacity", .12);
+      }
+      curveSvg.append("path").attr("class", "curve-all").attr("d", area(samples))
+        .attr("fill", planet.color).attr("opacity", .18);
+      curveSvg.append("path").attr("class", "curve-played").attr("fill", planet.color).attr("opacity", .85)
+        .datum(samples).attr("data-area", "");
+      curveSvg.append("line").attr("x1", m.l).attr("x2", w - m.r).attr("y1", curveY(.5)).attr("y2", curveY(.5))
+        .attr("stroke", "#ffd27a").attr("stroke-dasharray", "3 4").attr("opacity", .6);
+      curveSvg.append("text").attr("x", w - m.r).attr("y", curveY(.5) - 4).attr("text-anchor", "end")
+        .attr("fill", "#ffd27a").text("half of peak");
+      curveSvg.append("g").attr("transform", `translate(0,${h - m.b})`)
+        .call(d3.axisBottom(curveX).ticks(Math.min(6, w / 110)).tickFormat(f => `day ${d3.format(",.0f")(f * planet.period)}`))
+        .call(g => g.selectAll("line,path").attr("stroke", "#5b7397"));
+      curveSvg.append("g").attr("transform", `translate(${m.l},0)`)
+        .call(d3.axisLeft(curveY).ticks(2).tickFormat(d3.format(".0%")))
+        .call(g => g.selectAll("line,path").attr("stroke", "#5b7397"));
+      curveSvg.append("text").attr("x", m.l).attr("y", 14).attr("font-size", 12).attr("font-weight", 650)
+        .text(`Starlight on ${planet.name} over one year (share of peak)`);
+      curveSvg.append("text").attr("x", w - m.r).attr("y", 14).attr("text-anchor", "end").attr("fill", "#ffd27a")
+        .text(Number.isFinite(planet.brightDays)
+          ? `bright ${planet.brightDays.toFixed(1)} of ${days(planet.period)} days (${d3.format(".1%")(planet.brightDays / planet.period)})`
+          : "");
+      curveSvg.append("line").attr("class", "curve-cursor").attr("y1", m.t).attr("y2", h - m.b)
+        .attr("stroke", "#fff").attr("stroke-width", 1.2);
+      curveSvg.append("circle").attr("class", "curve-dot").attr("r", 4).attr("fill", planet.color)
+        .attr("stroke", "#fff");
+    }
+    const area = d3.area().x(d => curveX(d[0])).y0(curveY(0)).y1(d => curveY(d[1]));
+    const played = progress === null ? [] : curveSvg.select(".curve-played").datum().filter(d => d[0] <= progress);
+    curveSvg.select(".curve-played").attr("d", played.length ? area(played) : null);
+    const show = progress !== null;
+    curveSvg.select(".curve-cursor").attr("display", show ? null : "none")
+      .attr("x1", curveX(progress ?? 0)).attr("x2", curveX(progress ?? 0));
+    curveSvg.select(".curve-dot").attr("display", show ? null : "none")
+      .attr("cx", curveX(progress ?? 0)).attr("cy", curveY(show ? share(progress) : 0));
   }
 
   function drawDots() {

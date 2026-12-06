@@ -104,3 +104,11 @@
 .orbit-stats dt { color: var(--theme-foreground-muted); font-size: .77rem; }
 .orbit-stats dd { margin: 0; font-size: .93rem; font-weight: 600; }
 .orbit-explorer .orbit-position { margin: .65rem 0 0; font-size: .85rem; }
+
+.orbit-curve {
+  margin-top: .6rem;
+  padding: .35rem .5rem .2rem;
+  border-radius: .55rem;
+  background: #0c1729;
+  color: #dce9f8;
+}
