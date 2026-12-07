@@ -134,6 +134,15 @@ export default {
 .chart-note { max-width: 640px; margin: 0.5rem 0 1.25rem; }
 .chart-note summary { cursor: pointer; color: var(--theme-foreground-muted); }
 .chart-note p { margin: 0.35rem 0; }
+.chart-box {
+  max-width: 640px;
+  margin: 0.5rem 0 1.25rem;
+  padding: 0.6rem 1rem;
+  border: 1px solid var(--theme-foreground-faint);
+  border-radius: 6px;
+  background: var(--theme-background-alt);
+}
+.chart-box p { margin: 0.35rem 0; }
 
 @media (prefers-reduced-motion: no-preference) {
   #observablehq-sidebar {

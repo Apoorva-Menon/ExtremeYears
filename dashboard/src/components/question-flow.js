@@ -78,6 +78,13 @@ export function chartNote(...paragraphs) {
   return note.node();
 }
 
+// Same text as chartNote, but always visible as paragraphs inside a box.
+export function chartBox(...paragraphs) {
+  const box = d3.create("div").attr("class", "chart-box");
+  box.selectAll("p").data(paragraphs).join("p").text(d => d);
+  return box.node();
+}
+
 export function chartPair(charts) {
   const pair = d3.create("div").attr("class", "chart-pair");
   for (const {title, node, id} of charts) {
