@@ -117,20 +117,6 @@ export default {
 
 .question-edge:focus-visible, .question-explore:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 
-.chart-pair {
-  display: grid;
-  gap: 0.65rem;
-  max-width: 950px;
-}
-
-.chart-pair svg {
-  display: block;
-  width: 100%;
-  height: clamp(185px, calc((100svh - 12rem) / 2), 315px);
-}
-
-.compact-chart svg { display: block; width: 100%; height: auto; }
-.compact-chart { max-width: 850px; }
 .chart-note { max-width: 640px; margin: 0.5rem 0 1.25rem; }
 .chart-note summary { cursor: pointer; color: var(--theme-foreground-muted); }
 .chart-note p { margin: 0.35rem 0; }
