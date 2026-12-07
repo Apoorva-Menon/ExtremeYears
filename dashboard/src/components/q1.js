@@ -9,6 +9,7 @@ const format = d3.format(".4~g");
 
 function createChart(title) {
   const svg = d3.create("svg")
+    .attr("width", "100%")
     .attr("viewBox", [0, 0, width, height])
     .attr("font-family", "sans-serif")
     .attr("font-size", 14);

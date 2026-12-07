@@ -84,22 +84,3 @@ export function chartBox(...paragraphs) {
   box.selectAll("p").data(paragraphs).join("p").text(d => d);
   return box.node();
 }
-
-export function chartPair(charts) {
-  const pair = d3.create("div").attr("class", "chart-pair");
-  for (const {title, node, id} of charts) {
-    const section = pair.append("section");
-    if (title) section.append("h3").attr("id", id ?? null).text(title);
-    if (!node.hasAttribute("viewBox") && node.hasAttribute("width") && node.hasAttribute("height")) {
-      node.setAttribute("viewBox", `0 0 ${node.getAttribute("width")} ${node.getAttribute("height")}`);
-    }
-    section.append(() => node);
-  }
-  return pair.node();
-}
-
-export function compactChart(node) {
-  const chart = d3.create("div").attr("class", "compact-chart");
-  chart.append(() => node);
-  return chart.node();
-}
