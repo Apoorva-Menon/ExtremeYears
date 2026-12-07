@@ -7,10 +7,20 @@ export const rankingConfig = {
 };
 
 export const orbitConfig = {
-  chartWidth: 540,
   orbitSteps: 400,
   defaultMode: "Shared AU scale"
 };
+
+export function orbitPoint(a, e, angle) {
+  return [a * (Math.cos(angle) - e), a * Math.sqrt(1 - e ** 2) * Math.sin(angle)];
+}
+
+export function orbitPoints(a, e) {
+  return d3.range(orbitConfig.orbitSteps).map(i => {
+    const angle = 2 * Math.PI * i / (orbitConfig.orbitSteps - 1);
+    return orbitPoint(a, e, angle);
+  });
+}
 
 // Ranking
 export function drawRankingQ6(ranked, width = rankingConfig.chartWidth) {
@@ -109,95 +119,4 @@ export function drawRankingQ6(ranked, width = rankingConfig.chartWidth) {
     .attr("text-anchor", "middle").text("Planet");
 
   return svg.node();
-}
-
-// Orbits
-export function drawOrbitsQ6(ranked, orbitMode, width = orbitConfig.chartWidth) {
-  const normalized = orbitMode === "Normalized shapes";
-  const notes = {
-    "HD 20782 b": "Tied for highest central R",
-    "HD 28254 b": "Widest uncertainty range for R",
-    "HIP 66074 b": "The only one with a single star",
-    "TIC 241249530 b": "An orbit under half an Earth year",
-    "HD 80606 b": "Shortest year and fewest bright days"
-  };
-  const columns = width >= 680 ? 2 : 1;
-  const chartWidth = Math.min(orbitConfig.chartWidth, (width - (columns - 1) * 16) / columns);
-  const container = d3.create("div")
-    .style("display", "grid")
-    .style("grid-template-columns", `repeat(${columns}, ${chartWidth}px)`)
-    .style("gap", "16px");
-
-  const left = 52;
-  const right = chartWidth - 12;
-  const top = 94;
-  const xDomain = normalized ? [-2.1, 1.1] : [-5.2, 1.2];
-  const yDomain = normalized ? [-.8, .8] : [-1.6, 1.6];
-  // Equal distance scales on both axes
-  const plotHeight = (right - left) * (yDomain[1] - yDomain[0]) / (xDomain[1] - xDomain[0]);
-  const bottom = top + plotHeight;
-  const chartHeight = bottom + 194;
-  const x = d3.scaleLinear().domain(xDomain).range([left, right]);
-  const y = d3.scaleLinear().domain(yDomain).range([bottom, top]);
-  const theta = d3.range(orbitConfig.orbitSteps)
-    .map(i => 2 * Math.PI * i / (orbitConfig.orbitSteps - 1));
-  const line = d3.line().x(d => x(d[0])).y(d => y(d[1]));
-  const earth = theta.map(t => [Math.cos(t), Math.sin(t)]);
-  const distance = d3.format(".3~g");
-  const formatR = d3.format(",.0f");
-  const period = d3.format(",.1f");
-
-  ranked.forEach(row => {
-    const svg = container.append("svg")
-      .attr("viewBox", [0, 0, chartWidth, chartHeight])
-      .style("display", "block").style("width", "100%").style("height", "auto")
-      .attr("font-family", "sans-serif").attr("font-size", 13).attr("fill", "currentColor")
-      .attr("role", "img").attr("aria-label", `${row.pl_name} orbit (${normalized ? "normalized shape" : "shared AU scale"})`);
-    const a = normalized ? 1 : row.pl_orbsmax;
-    const e = row.pl_orbeccen;
-    const orbit = theta.map(t => [a * (Math.cos(t) - e), a * Math.sqrt(1 - e ** 2) * Math.sin(t)]);
-
-    svg.append("text").attr("x", chartWidth / 2).attr("y", 26)
-      .attr("text-anchor", "middle").attr("font-size", 16).attr("font-weight", "bold")
-      .text(row.pl_name);
-    svg.append("text").attr("x", chartWidth / 2).attr("y", 49)
-      .attr("text-anchor", "middle")
-      .text(`R = ${formatR(row.irradiation_ratio)}× · Period = ${period(row.pl_orbper)} days`);
-    svg.append("text").attr("x", chartWidth / 2).attr("y", 69)
-      .attr("text-anchor", "middle").text(notes[row.pl_name]);
-
-    svg.append("g").attr("transform", `translate(0,${bottom})`)
-      .call(d3.axisBottom(x).tickValues(normalized ? [-2, -1, 0, 1] : [-4, -2, 0]))
-      .attr("font-size", 12);
-    svg.append("g").attr("transform", `translate(${left},0)`)
-      .call(d3.axisLeft(y).tickValues(normalized ? [-.5, 0, .5] : [-1, 0, 1]))
-      .attr("font-size", 12);
-    svg.append("text").attr("x", (left + right) / 2).attr("y", bottom + 39)
-      .attr("text-anchor", "middle").text(normalized ? "Position x / a" : "Position x (AU)");
-    svg.append("text").attr("transform", `translate(14,${(top + bottom) / 2}) rotate(-90)`)
-      .attr("text-anchor", "middle").text(normalized ? "Position y / a" : "Position y (AU)");
-
-    if (!normalized) {
-      svg.append("path").attr("d", line(earth)).attr("fill", "none")
-        .attr("stroke", "currentColor").attr("opacity", .6).attr("stroke-dasharray", "4 4");
-    }
-    svg.append("path").attr("d", line(orbit)).attr("fill", "none")
-      .attr("stroke", "currentColor").attr("stroke-width", 2);
-    svg.append("path").attr("d", d3.symbol().type(d3.symbolStar).size(100)())
-      .attr("transform", `translate(${x(0)},${y(0)})`).attr("fill", "#d97732");
-
-    const facts = [
-      `Semi-major axis a = ${distance(row.pl_orbsmax)} AU`,
-      `Closest to star (right) = ${distance(row.pl_orbsmax * (1 - e))} AU`,
-      `Farthest from star (left) = ${distance(row.pl_orbsmax * (1 + e))} AU`,
-      `Eccentricity e = ${e} · ${row.sy_snum} ${row.sy_snum === 1 ? "star" : "stars"}`,
-      `Bright days per orbit = ${row.days_bright.toFixed(2)}`
-    ];
-    facts.forEach((label, i) => svg.append("text").attr("x", 18).attr("y", bottom + 67 + i * 20).text(label));
-    svg.append("text").attr("x", chartWidth / 2).attr("y", bottom + 174)
-      .attr("text-anchor", "middle").attr("font-size", 12)
-      .text(normalized ? "★ Host star · Shape scaled to a = 1" : "★ Host star · Dashed circle = 1 AU");
-  });
-
-  return container.node();
 }
