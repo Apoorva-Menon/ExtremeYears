@@ -30,7 +30,6 @@ The preprocessing pipeline includes:
 - **Exposure duration:** Estimating the fraction and number of days spent above half of peak irradiation.
 - **Exposure classification:** Categorizing irradiation patterns as brief bursts or prolonged exposure using a 25% orbital-duration threshold.
 
- Visualization-specific filtering, ranking, and binning are performed separately in Observable.
 
 ## Visualizations
 
