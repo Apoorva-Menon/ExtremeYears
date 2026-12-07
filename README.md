@@ -116,7 +116,7 @@ dashboard/
     │   ├── q1.js                  # Q1 linked histogram and scatter plot
     │   ├── q3-q4.js               # Q3/Q4 chart settings and D3 drawing functions
     │   ├── q5.js                  # Q5 box plots and heatmaps
-    │   └── q6.js                  # Q6 ranking and orbit cards
+    │   └── q6.js                  # Q6 ranking and shared orbit geometry
     └── data/
         ├── planets_story.csv.py       # data loader: serves data/processed/planets_story.csv
         └── planets_processed.csv.py   # data loader: keeps only the needed columns of planets_processed.csv

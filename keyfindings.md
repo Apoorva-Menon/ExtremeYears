@@ -88,7 +88,7 @@ Irradiation ratio R compares starlight at closest approach with starlight at the
 | Q5 box plots | The largest radius group has a median irradiation ratio of 1.45×, and the heaviest mass group has a median of 2.35×. The two radius groups up to 4 Earth radii both have a median of 1×. |
 | Q5 heatmaps | At **R ≥ 10**, 9.5% of planets at 10–30 Earth radii meet the cutoff across periods, compared with 0.6% at 1.6–4 Earth radii. Within the largest radius group, the share reaches 19.9% for periods above 1,000 days. |
 | Q6 ranking | **HD 20782 b and HD 28254 b tie at 1,521×** on the central estimate. Their uncertainty bars overlap, and HD 28254 b has the wider range. |
-| Q6 orbit explorer and cards | All five planets spend **0.38–0.61% of an orbit** above half of their own peak starlight. Bright days per orbit range from 0.68 to 5.05. |
+| Q6 orbit explorer | All five planets spend **0.38–0.61% of an orbit** above half of their own peak starlight. Bright days per orbit range from 0.68 to 5.05. |
 
 These findings describe the 5,018 eligible planets in the archive.
 
