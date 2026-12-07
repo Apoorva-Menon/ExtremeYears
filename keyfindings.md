@@ -94,6 +94,6 @@ These findings describe the 5,018 eligible planets in the archive.
 
 ## AI disclosure for Q5 and Q6
 
-**Q5.** AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked to the slider. For the final draft, it checked the counts and percentages against the processed data and drafted the findings boxes and takeaways. The groups and data came from the team’s Q5 analysis.
+**Q5.** AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked to the slider.
 
-**Q6.** AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts. It helped build the 3D explorer by writing the initial viewer and orbit inset code. For the final draft, it checked the uncertainty ranges and bright-day values against the processed data and drafted the updated findings. The team defined the five-planet comparison and the ranking by central R.
+**Q6.** AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts. It helped build the 3D explorer by writing the initial viewer and orbit inset code.
