@@ -66,7 +66,6 @@ ExtremeYears/
 ## Technologies
 
 - **D3.js** — Data visualization and interactive chart development
-- **Observable** — Development and execution of D3 visualizations
 - **Observable Framework** — Dashboard showing the different visualizations
 - **Python / Pandas** — Data preprocessing and analysis
 - **Google Colab** — Collaborative preprocessing environment
@@ -76,17 +75,8 @@ ExtremeYears/
 
 - **GitHub Repository:** [ExtremeYears](https://github.com/Apoorva-Menon/ExtremeYears)
 - **Data Preprocessing Notebook:** [Google Colab](https://colab.research.google.com/drive/1qrz063Ggl2ubwh1NG1slJKJ1rrTny_qo?usp=sharing)
-- **Observable Notebooks:** [Observable](https://observablehq.com/d/b405d32f4bc940fd)
+- **Report Link:** Link to report 5
 
-## Running the Visualizations
-
-The D3 visualizations are developed in Observable notebooks.
-
-1. Open the relevant Observable notebook.
-2. Ensure the corresponding processed dataset is accessible.
-3. Run the notebook cells to render and interact with the visualizations.
-
-The preprocessing workflow is available through the linked Google Colab notebook.
 
 ## Running the Dashboard
 

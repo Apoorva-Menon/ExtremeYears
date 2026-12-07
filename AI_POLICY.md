@@ -20,7 +20,7 @@ Source: `milestones/InfoViz Milestone#3.pdf`
 5. For Q5, AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked to the slider.
 6. For Q6, AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts.
 
-## Milestone 3: D3 Visualizations
+## Milestone 4: D3 Visualizations
 
 Source: `milestones/InfoViz Milestone#4.pdf`
 
