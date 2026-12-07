@@ -115,7 +115,7 @@ dashboard/
     │   ├── q1.js                  # Q1 linked histogram and scatter plot
     │   ├── q3-q4.js               # Q3/Q4 chart settings and D3 drawing functions
     │   ├── q5.js                  # Q5 box plots and heatmaps
-    │   └── q6.js                  # Q6 ranking and orbit cards
+    │   └── q6.js                  # Q6 ranking and shared orbit geometry
     └── data/
         ├── planets_story.csv.py       # data loader: serves data/processed/planets_story.csv
         └── planets_processed.csv.py   # data loader: keeps only the needed columns of planets_processed.csv
@@ -126,6 +126,8 @@ The dashboard reads its data from `data/processed/` through **data loaders**, so
 ## Milestones
 
 Detailed domain questions, visualization designs, preprocessing decisions and evaluation are documented in the project milestone reports.
+
+- [Milestone 4 report](milestones/InfoViz%20Milestone%20%234.pdf)
 
 ## AI Policy
 

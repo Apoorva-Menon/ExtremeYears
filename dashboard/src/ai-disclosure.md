@@ -29,4 +29,4 @@ AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked
 
 ## Q6. The five wildest years
 
-AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts.
+AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts. It helped build the 3D explorer by writing the initial viewer and orbit inset code.

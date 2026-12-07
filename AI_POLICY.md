@@ -1,6 +1,6 @@
 # AI Policy
 
-This document records how AI tools were used in the **Extreme Years** project, as declared in the project milestone reports (see `milestones/`).
+This document records how AI tools were used in the **Extreme Years** project. The milestone reports are in `milestones/`.
 
 ## Milestone 2: Data Preprocessing and Initial EDA
 
@@ -30,4 +30,9 @@ Source: `milestones/InfoViz Milestone#4.pdf`
 4. For Q4, AI (Claude Opus 5.5)  was used to understand how to code a beeswarm graph, specifically the simulation section. The simulation part of the beeswarm code and the long rectangle at the end of the beeswarm graph(denoting planet which spent 100% of their time near the peak) were both adapted from AI code. AI help was also enlisted in the Q4 heatmap to draw the orange burst line. No part of the analysis or text for Q4 was generated or adapted from AI.
 5. For Q5, AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked to the slider.
 6. For Q6, AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts.
+
+## Milestone 5: Q5 and Q6 dashboard and findings
+
+- **Q5.** AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked to the slider.
+- **Q6.** AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts. It helped build the 3D explorer by writing the initial viewer and orbit inset code.
 

@@ -1,0 +1,114 @@
+.orbit-explorer { max-width: 720px; font-family: var(--sans-serif); }
+
+.orbit-toolbar, .orbit-planet-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem;
+}
+
+.orbit-toolbar { justify-content: flex-end; margin-bottom: .7rem; }
+
+.orbit-explorer button {
+  border: 1px solid var(--theme-foreground-faintest);
+  border-radius: .45rem;
+  padding: .45rem .65rem;
+  background: var(--theme-background-alt);
+  color: var(--theme-foreground);
+  font: 500 .82rem var(--sans-serif);
+  cursor: pointer;
+}
+
+.orbit-explorer button[aria-pressed="true"] {
+  border-color: var(--theme-foreground-focus);
+  background: color-mix(in srgb, var(--theme-foreground-focus) 12%, var(--theme-background));
+  font-weight: 650;
+}
+
+.orbit-explorer button:focus-visible, .orbit-viewer:focus-visible {
+  outline: 2px solid var(--theme-foreground-focus);
+  outline-offset: 2px;
+}
+
+.orbit-explorer button:disabled { opacity: .5; cursor: default; }
+
+.orbit-stage {
+  display: grid;
+  border-radius: .65rem;
+  background: radial-gradient(ellipse at center, #192c47, #080f1e 75%);
+  color: #e8f2ff;
+}
+
+.orbit-inset {
+  justify-self: end;
+  width: min(320px, calc(100% - 1.5rem));
+  margin: 0 .75rem .75rem;
+  box-sizing: border-box;
+  border: 1px solid #416080;
+  border-radius: .55rem;
+  background: linear-gradient(155deg, #192c46, #101c30 75%);
+  color: #edf5ff;
+}
+
+.orbit-inset svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.orbit-marker { cursor: pointer; }
+.orbit-dot { stroke: #071220; stroke-width: 1.3; }
+.orbit-halo { opacity: 0; stroke-width: 2; }
+.orbit-marker:is(.is-selected, :hover, :focus-visible) .orbit-halo { opacity: 1; }
+.orbit-marker:focus-visible { outline: none; }
+
+.orbit-selected-label {
+  paint-order: stroke;
+  stroke: #0a1526;
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+}
+
+.orbit-explorer .orbit-scale-note {
+  margin: .45rem 0 .75rem;
+  color: var(--theme-foreground-muted);
+  font-size: .82rem;
+}
+
+.orbit-planet-choices button::before {
+  content: "";
+  display: inline-block;
+  width: .55rem;
+  height: .55rem;
+  margin-right: .35rem;
+  border-radius: 50%;
+  border: 1px solid var(--theme-foreground-faint);
+  background: var(--planet-color);
+}
+
+.orbit-info {
+  margin-top: .75rem;
+  padding: .8rem .95rem;
+  border: 1px solid var(--theme-foreground-faintest);
+  border-radius: .55rem;
+  background: var(--theme-background-alt);
+}
+
+.orbit-explorer .orbit-info-title { margin: 0 0 .6rem; font-weight: 700; }
+.orbit-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 112px), 1fr));
+  gap: .55rem;
+  margin: 0;
+}
+.orbit-stats dt { color: var(--theme-foreground-muted); font-size: .77rem; }
+.orbit-stats dd { margin: 0; font-size: .93rem; font-weight: 600; }
+.orbit-explorer .orbit-position { margin: .65rem 0 0; font-size: .85rem; }
+
+.orbit-curve {
+  margin-top: .6rem;
+  padding: .35rem .5rem .2rem;
+  border-radius: .55rem;
+  background: #0c1729;
+  color: #dce9f8;
+}
