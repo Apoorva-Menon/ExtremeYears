@@ -306,7 +306,7 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
   // Starlight across one year, as a share of the peak: flat almost all year, then one spike
   function drawCurve(planet) {
     if (!planet) return;
-    const w = width, h = 150, m = {l: 44, r: 30, t: 30, b: 30};
+    const w = width, h = 190, m = {l: 70, r: 30, t: 32, b: 50};
     const near = planet.a * (1 - planet.e);
     const share = f => (near / orbitRadius(planet.a, planet.e, yearAngle(f, planet.e))) ** 2;
     const key = `${planet.name}|${w}`;
@@ -334,13 +334,18 @@ export function createOrbitExplorerQ6(ranked, invalidation) {
       curveSvg.append("text").attr("x", w - m.r).attr("y", curveY(.5) - 4).attr("text-anchor", "end")
         .attr("fill", "#ffd27a").text("half of peak");
       curveSvg.append("g").attr("transform", `translate(0,${h - m.b})`)
-        .call(d3.axisBottom(curveX).ticks(Math.min(6, w / 110)).tickFormat(f => `day ${d3.format(",.0f")(f * planet.period)}`))
+        .call(d3.axisBottom(curveX).ticks(Math.min(6, w / 110)).tickFormat(f => d3.format(",.0f")(f * planet.period)))
         .call(g => g.selectAll("line,path").attr("stroke", "#5b7397"));
       curveSvg.append("g").attr("transform", `translate(${m.l},0)`)
         .call(d3.axisLeft(curveY).ticks(2).tickFormat(d3.format(".0%")))
         .call(g => g.selectAll("line,path").attr("stroke", "#5b7397"));
       curveSvg.append("text").attr("x", m.l).attr("y", 14).attr("font-size", 12).attr("font-weight", 650)
-        .text(`Starlight on ${planet.name} over one year (share of peak)`);
+        .text(`Starlight on ${planet.name} over one year`);
+      // axis titles
+      curveSvg.append("text").attr("x", (m.l + w - m.r) / 2).attr("y", h - 8).attr("text-anchor", "middle")
+        .attr("fill", "#b8cbe2").text("Day of the orbit (day 0 = farthest from the star)");
+      curveSvg.append("text").attr("transform", `translate(16,${(m.t + h - m.b) / 2}) rotate(-90)`)
+        .attr("text-anchor", "middle").attr("fill", "#b8cbe2").text("Starlight (% of peak)");
       curveSvg.append("text").attr("x", w - m.r).attr("y", 14).attr("text-anchor", "end").attr("fill", "#ffd27a")
         .text(Number.isFinite(planet.brightDays)
           ? `bright ${planet.brightDays.toFixed(1)} of ${days(planet.period)} days (${d3.format(".1%")(planet.brightDays / planet.period)})`
