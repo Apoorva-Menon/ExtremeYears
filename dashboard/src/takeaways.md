@@ -22,15 +22,18 @@ The main findings from each visualization. Select a section heading or a chart l
 
 **Bursts are rare because they need two uncommon things together.** A burst needs a strongly stretched orbit (eccentricity of at least 0.41), and few planets have one. A planet also has to be close enough to its star for an extreme peak, and very few planets have both.
 
-## Q5 and Q6 findings
+## [V. Planet & star characteristics](./q5)
 
-Irradiation ratio R compares starlight at closest approach with starlight at the farthest point.
+**The largest and heaviest planets have the highest contrast.** The largest radius group (10–30 Earth radii) has a median R of 1.45×, and the heaviest mass group has 2.35×. Groups up to 4 Earth radii sit at 1×, because 80–86% of them have eccentricity recorded as zero.
 
-| Visualization | Key finding |
-| --- | --- |
-| [Q5 box plots](./q5) | The largest radius group has a median irradiation ratio of 1.45×, and the heaviest mass group has a median of 2.35×. The two radius groups up to 4 Earth radii both have a median of 1×. |
-| [Q5 heatmaps](./q5#which-radius-and-period-groups-have-the-highest-share-of-high-contrast-planets) | At **R ≥ 10**, 9.5% of planets at 10–30 Earth radii meet the cutoff across periods, compared with 0.6% at 1.6–4 Earth radii. Within the largest radius group, the share reaches 19.9% for periods above 1,000 days. |
-| [Q6 ranking](./q6) | **HD 20782 b and HD 28254 b tie at 1,521×** on the central estimate. Their uncertainty bars overlap, and HD 28254 b has the wider range. |
-| [Q6 orbit explorer](./q6#rotate-the-five-orbits) | All five planets spend **0.38–0.61% of an orbit** above half of their own peak starlight. Bright days per orbit range from 0.68 to 5.05. |
+**High contrast is most common among large, long-period planets.** At R ≥ 10, 129 of 1,365 planets (9.5%) at 10–30 Earth radii qualify, against 13 of 2,152 (0.6%) at 1.6–4 Earth radii. Among the largest planets, the share reaches 19.9% for periods above 1,000 days and is 0.2% for periods up to 10 days.
 
-These findings describe the 5,018 eligible planets in the archive.
+**These patterns describe the archive sample.** Missing measurements and which planets are easier to discover affect the comparisons.
+
+## [VI. The five wildest years](./q6)
+
+**Two planets tie at 1,521× on the central estimate.** HD 20782 b and HD 28254 b have overlapping error bars, with a much wider range for HD 28254 b (450–9,801×), so their order is uncertain.
+
+**All five receive their strongest starlight in short bursts.** They spend just 0.38–0.61% of an orbit above half of their own peak, even though bright days range from 0.68 to 5.05 per orbit.
+
+**The 3D explorer shows this in motion.** Each planet crawls through the dim far side for most of its year, then rushes past its star in a brief, blazing pass.
