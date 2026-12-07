@@ -43,8 +43,8 @@ The project investigates six questions. Select a question to explore it.
   <a class="card" href="./intro-q6"><h2>Q6. The five wildest years</h2>Which five exoplanets have the wildest years, and what makes each extraordinary?</a>
 </div>
 
-## [Key takeaways](./takeaways)
+## Key takeaways
 
-The main findings from every visualization in one place.
+Read the main findings from all six visualizations [here](./takeaways).
 
 <p><a href="./ai-disclosure">AI disclosure</a>: how AI tools were used in each visualization.</p>
