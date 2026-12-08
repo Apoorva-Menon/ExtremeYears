@@ -127,7 +127,9 @@ The dashboard reads its data from `data/processed/` through **data loaders**, so
 
 Detailed domain questions, visualization designs, preprocessing decisions and evaluation are documented in the project milestone reports.
 
-- [Milestone 4 report](milestones/InfoViz%20Milestone%20%234.pdf)
+To see the code as it was at each milestone, check [MILESTONE_COMMITS.md](milestones/MILESTONE_COMMITS.md) for the last commit of each milestone.
+
+- [Milestone 5 report](milestones/InfoViz%20Milestone%20%235.pdf)
 
 ## AI Policy
 
