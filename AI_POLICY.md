@@ -36,3 +36,8 @@ Source: `milestones/InfoViz Milestone#4.pdf`
 - **Q5.** AI (Codex, GPT-6) assisted with box-plot whiskers and heatmap percentages linked to the slider.
 - **Q6.** AI (Codex, GPT-6) assisted with uncertainty bars, shared-scale orbit drawings, and explanation drafts. It helped build the 3D explorer by writing the initial viewer and orbit inset code.
 
+
+## Poster-related disclosure
+
+No AI was used in any part of the poster's creation or content.
+
