@@ -125,7 +125,7 @@ The dashboard reads its data from `data/processed/` through **data loaders**, so
 
 ## Poster
 
-The digital version of the poster can be found [here](https://github.com/Apoorva-Menon/ExtremeYears/poster).
+The digital version of the poster can be found [here](./poster/ExtremeYears.pdf).
 
 ## Milestones
 
