@@ -123,6 +123,10 @@ dashboard/
 
 The dashboard reads its data from `data/processed/` through **data loaders**, so the CSVs are never copied into the dashboard folder. Framework runs each loader the first time a page requests its output, then caches the result in `src/.observablehq/cache/`.
 
+## Poster
+
+The digital version of the poster can be found [here](https://github.com/Apoorva-Menon/ExtremeYears/poster).
+
 ## Milestones
 
 Detailed domain questions, visualization designs, preprocessing decisions and evaluation are documented in the project milestone reports.
